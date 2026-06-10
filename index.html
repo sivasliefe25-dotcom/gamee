@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0d0813">
+  <title>Neon Lane Racer</title>
+  
+  <!-- SEO -->
+  <meta name="description" content="A simple synthwave neon car racing game optimized for mobile. Dodge incoming cars by switching lanes.">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;900&family=Outfit:wght@400;700&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Fullscreen Container -->
+  <div class="game-container">
+    
+    <!-- Game Canvas -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- HUD Overlay (Score/High Score) -->
+    <div class="hud" id="hud">
+      <div class="hud-stat">
+        <span class="label">SCORE</span>
+        <span class="value" id="score-val">0</span>
+      </div>
+      <div class="hud-stat">
+        <span class="label">BEST</span>
+        <span class="value" id="highscore-val">0</span>
+      </div>
+    </div>
+
+    <!-- Mobile Touch Control Overlays (Guarantees Safari responsiveness) -->
+    <div class="mobile-controls" id="mobile-controls">
+      <button class="ctrl-btn" id="btn-left" aria-label="Move Left">
+        <svg viewBox="0 0 24 24" width="36" height="36">
+          <path fill="currentColor" d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/>
+        </svg>
+      </button>
+      <button class="ctrl-btn" id="btn-right" aria-label="Move Right">
+        <svg viewBox="0 0 24 24" width="36" height="36">
+          <path fill="currentColor" d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Main Menu Overlay -->
+    <div class="overlay active" id="menu-overlay">
+      <div class="glass-panel">
+        <h1 class="title">NEON RACER</h1>
+        <p class="subtitle">LANE DODGER</p>
+        
+        <div class="how-to-play">
+          <p>Tap the <strong>Left</strong> or <strong>Right</strong> buttons at the bottom of the screen to switch lanes and dodge oncoming cars!</p>
+        </div>
+
+        <button class="btn btn-primary" id="play-btn">START GAME</button>
+      </div>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div class="overlay" id="game-over-overlay">
+      <div class="glass-panel">
+        <div class="game-over-title">CRASH!</div>
+        <p class="subtitle">SYSTEM TERMINATED</p>
+        
+        <div class="score-summary">
+          <div class="score-box">
+            <span class="label">SCORE</span>
+            <span class="value" id="final-score">0</span>
+          </div>
+          <div class="score-box">
+            <span class="label">BEST</span>
+            <span class="value" id="final-highscore">0</span>
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-pulse" id="restart-btn">RETRY</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

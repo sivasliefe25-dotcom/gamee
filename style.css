@@ -1,0 +1,333 @@
+:root {
+  --bg-dark: #09050e;
+  --bg-panel: rgba(18, 10, 28, 0.8);
+  --neon-cyan: #00f2fe;
+  --neon-pink: #ff007f;
+  --neon-purple: #bd00ff;
+  --text-primary: #f5f6fa;
+  --text-secondary: #9d8db1;
+  --glass-border: rgba(255, 255, 255, 0.08);
+  
+  --font-hud: 'Orbitron', sans-serif;
+  --font-ui: 'Outfit', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg-dark);
+  font-family: var(--font-ui);
+  color: var(--text-primary);
+  position: fixed;
+  top: 0;
+  left: 0;
+}
+
+/* Fullscreen wrapper */
+.game-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Canvas fills the screen */
+#game-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  display: block;
+}
+
+/* HUD Overlay */
+.hud {
+  position: absolute;
+  top: env(safe-area-inset-top, 20px);
+  left: 0;
+  width: 100%;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 24px;
+  pointer-events: none;
+}
+
+.hud-stat {
+  display: flex;
+  flex-direction: column;
+  background: rgba(9, 5, 14, 0.6);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  padding: 6px 16px;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.hud-stat .label {
+  font-family: var(--font-hud);
+  font-size: 8px;
+  color: var(--text-secondary);
+  letter-spacing: 1.5px;
+  margin-bottom: 2px;
+}
+
+.hud-stat .value {
+  font-family: var(--font-hud);
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--neon-cyan);
+  text-shadow: 0 0 8px rgba(0, 242, 254, 0.6);
+}
+
+/* Bottom Mobile Control Buttons */
+.mobile-controls {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  z-index: 15;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  padding: 20px 24px;
+  /* Safe area padding for home indicator on tall iPhones */
+  padding-bottom: calc(env(safe-area-inset-bottom, 16px) + 20px);
+  pointer-events: none; /* Make container click-through */
+}
+
+.ctrl-btn {
+  pointer-events: auto; /* Buttons must capture touch */
+  height: 90px;
+  background: rgba(18, 10, 28, 0.4);
+  border: 2px solid var(--glass-border);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--neon-cyan);
+  border-radius: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  transition: all 0.15s ease;
+  cursor: pointer;
+  outline: none;
+}
+
+/* Give buttons individual neon glows on active touch */
+#btn-left {
+  border-color: rgba(0, 242, 254, 0.4);
+  color: var(--neon-cyan);
+}
+#btn-left:active {
+  background: rgba(0, 242, 254, 0.15);
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 15px rgba(0, 242, 254, 0.4);
+  transform: scale(0.96);
+}
+
+#btn-right {
+  border-color: rgba(255, 0, 127, 0.4);
+  color: var(--neon-pink);
+}
+#btn-right:active {
+  background: rgba(255, 0, 127, 0.15);
+  border-color: var(--neon-pink);
+  box-shadow: 0 0 15px rgba(255, 0, 127, 0.4);
+  transform: scale(0.96);
+}
+
+.ctrl-btn svg {
+  pointer-events: none;
+}
+
+/* Glassmorphic Overlays */
+.overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(9, 5, 14, 0.5);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0.3s;
+}
+
+.overlay.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.glass-panel {
+  background: var(--bg-panel);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+  border-radius: 28px;
+  width: 100%;
+  max-width: 360px;
+  padding: 36px 24px;
+  text-align: center;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+  transform: scale(0.9);
+  transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.overlay.active .glass-panel {
+  transform: scale(1);
+}
+
+.title {
+  font-family: var(--font-hud);
+  font-size: 36px;
+  font-weight: 900;
+  background: linear-gradient(135deg, #fff 30%, var(--neon-cyan) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: 2px;
+  margin-bottom: 4px;
+}
+
+.subtitle {
+  font-family: var(--font-hud);
+  font-size: 12px;
+  color: var(--neon-pink);
+  letter-spacing: 4px;
+  margin-bottom: 28px;
+  font-weight: 700;
+}
+
+.how-to-play {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  padding: 16px;
+  border-radius: 16px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  margin-bottom: 28px;
+}
+
+.how-to-play strong {
+  color: var(--text-primary);
+}
+
+.btn {
+  width: 100%;
+  padding: 16px 24px;
+  border-radius: 16px;
+  border: none;
+  font-family: var(--font-hud);
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.btn-primary {
+  background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple));
+  color: #000;
+  box-shadow: 0 4px 20px rgba(0, 242, 254, 0.3);
+}
+
+.btn-primary:active {
+  transform: scale(0.97);
+}
+
+.btn-pulse {
+  animation: pulse-glow 1.5s infinite alternate;
+}
+
+@keyframes pulse-glow {
+  0% {
+    box-shadow: 0 4px 15px rgba(0, 242, 254, 0.2);
+  }
+  100% {
+    box-shadow: 0 4px 25px rgba(0, 242, 254, 0.5);
+  }
+}
+
+/* Game Over Styles */
+.game-over-title {
+  font-family: var(--font-hud);
+  font-size: 44px;
+  font-weight: 900;
+  color: var(--neon-pink);
+  text-shadow: 0 0 10px rgba(255, 0, 127, 0.5);
+  margin-bottom: 4px;
+}
+
+.score-summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.score-box {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  padding: 12px;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.score-box .label {
+  font-family: var(--font-hud);
+  font-size: 8px;
+  color: var(--text-secondary);
+  letter-spacing: 1.5px;
+  margin-bottom: 4px;
+}
+
+.score-box .value {
+  font-family: var(--font-hud);
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--neon-cyan);
+}
+
+/* Adjust layout on small height viewport devices */
+@media (max-height: 600px) {
+  .glass-panel {
+    padding: 24px 16px;
+  }
+  .title {
+    font-size: 28px;
+  }
+  .subtitle {
+    margin-bottom: 16px;
+  }
+  .how-to-play {
+    margin-bottom: 16px;
+    padding: 10px;
+    font-size: 11px;
+  }
+  .ctrl-btn {
+    height: 70px;
+  }
+}
